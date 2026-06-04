@@ -1,0 +1,7 @@
+# Configuración de Ruff (Linter PEP 8 ultrarrápido)
+line-length = 120
+select = ["E", "F", "W", "I"]
+ignore = []
+
+[mccabe]
+max-complexity = 10

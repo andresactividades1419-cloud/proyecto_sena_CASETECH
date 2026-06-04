@@ -1,0 +1,350 @@
+{
+	"info": {
+		"_postman_id": "8c5eb3c7-432d-4ff5-b91c-faee859062eb",
+		"name": "CaseTech SCM API",
+		"description": "Colección de Postman para validar los endpoints de Autenticación, Proveedores y Materiales del SCM CaseTech.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Autenticación",
+			"item": [
+				{
+					"name": "Registrar Usuario (Exitoso)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"primer_nombre\": \"Oscar\",\n  \"segundo_nombre\": \"Andres\",\n  \"correo\": \"oscar@casetech.com\",\n  \"telefono\": \"3105554433\",\n  \"contrasena\": \"securepass123\",\n  \"id_rol\": 1\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/register",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Registrar Usuario (Fallido - Correo duplicado)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"primer_nombre\": \"Oscar\",\n  \"correo\": \"admin@casetech.com\",\n  \"contrasena\": \"anypass123\",\n  \"id_rol\": 1\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/register",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login (Exitoso)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.access_token) {",
+									"    pm.environment.set(\"jwt_token\", jsonData.access_token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "username",
+									"value": "admin@casetech.com",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "admin123",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login (Fallido - Contraseña incorrecta)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "username",
+									"value": "admin@casetech.com",
+									"value_type": "text",
+									"key_type": "text"
+								},
+								{
+									"key": "password",
+									"value": "wrongpassword",
+									"value_type": "text",
+									"key_type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Proveedores",
+			"item": [
+				{
+					"name": "Listar Proveedores (Exitoso)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/proveedores/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"proveedores",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Registrar Proveedor (Exitoso)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Aceros y Metales Bogotá\",\n  \"contacto\": \"Javier Medina\",\n  \"correo\": \"ventas@acerosbogota.com\",\n  \"telefono\": \"6017443322\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/proveedores/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"proveedores",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Listar Proveedores (Fallido - No Autorizado)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/proveedores/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"proveedores",
+								""
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Materiales",
+			"item": [
+				{
+					"name": "Listar Materiales",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/materiales/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"materiales",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Registrar Material",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Tornillo Rosca 2 Pulgadas\",\n  \"cantidad\": 200,\n  \"id_tipo_material\": 3,\n  \"id_proveedor\": 1\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/materiales/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"materiales",
+								""
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000",
+			"type": "string"
+		},
+		{
+			"key": "jwt_token",
+			"value": "",
+			"type": "string"
+		}
+	]
+}

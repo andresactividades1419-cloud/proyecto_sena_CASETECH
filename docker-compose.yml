@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  database:
+    image: postgres:15-alpine
+    container_name: casetech_postgres_db
+    restart: always
+    environment:
+      - POSTGRES_USER=casetech_admin
+      - POSTGRES_PASSWORD=casetech_secure_pass
+      - POSTGRES_DB=casetech_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_casetech_data:/var/lib/postgresql/data
+      # Monta el script SQL de inicialización para ejecutarse la primera vez que se crea el contenedor
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - casetech_network
+
+volumes:
+  postgres_casetech_data:
+
+networks:
+  casetech_network:
+    driver: bridge
